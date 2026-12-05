@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Heart, MessageCircle, Star } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { talentProfiles } from "@/data/talent";
 import { MessageBubble } from "@/components/MessageBubble";
+import { getSession, getFavourites, toggleFavourite } from "@/lib/auth";
 
 export const Route = createFileRoute("/celebrities/$id")({
   head: ({ params }) => {
@@ -26,7 +27,13 @@ export const Route = createFileRoute("/celebrities/$id")({
 function CelebrityProfilePage() {
   const { id } = Route.useParams();
   const person = talentProfiles.find((p) => p.id === id);
+  const navigate = useNavigate();
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const user = getSession();
+    if (user && person) setSaved(getFavourites(user.id).includes(person.id));
+  }, [person]);
 
   if (!person) {
     return (
@@ -105,7 +112,16 @@ function CelebrityProfilePage() {
               <Button
                 variant="outline"
                 className="h-11 w-full rounded-full"
-                onClick={() => setSaved((v) => !v)}
+                onClick={() => {
+                  const user = getSession();
+                  if (!user) {
+                    void navigate({ to: "/sign-in" });
+                    return;
+                  }
+                  if (!person) return;
+                  const next = toggleFavourite(user.id, person.id);
+                  setSaved(next.includes(person.id));
+                }}
               >
                 <Heart className={`size-4 ${saved ? "fill-rose-500 text-rose-500" : ""}`} />
                 {saved ? "Saved to favourites" : "Save to Favourites"}

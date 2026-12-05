@@ -14,7 +14,8 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getSession, type AuthUser } from "@/lib/auth";
+import { getSession, getFavourites, type AuthUser } from "@/lib/auth";
+import { talentProfiles } from "@/data/talent";
 import {
   BOOKING_STATUS_LABEL,
   bookingStats,
@@ -261,15 +262,39 @@ function DashboardPage() {
 
           <section id="favourites" className="scroll-mt-24">
             <h2 className="mb-4 text-lg font-semibold">Favourite Celebrities</h2>
-            <Empty
-              title="No favourites saved"
-              detail="Tap the heart on any celebrity card to build your shortlist."
-              action={
-                <Button asChild size="sm" className="rounded-full">
-                  <Link to="/explore">Explore celebrities</Link>
-                </Button>
+            {(() => {
+              const favIds = user ? getFavourites(user.id) : [];
+              const favs = talentProfiles.filter((p) => favIds.includes(p.id));
+              if (!favs.length) {
+                return (
+                  <Empty
+                    title="No favourites saved"
+                    detail="Tap the heart on any celebrity card to build your shortlist."
+                    action={
+                      <Button asChild size="sm" className="rounded-full">
+                        <Link to="/explore">Explore celebrities</Link>
+                      </Button>
+                    }
+                  />
+                );
               }
-            />
+              return (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {favs.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                      <img src={p.image} alt="" className="size-12 rounded-lg object-cover" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">{p.category}</p>
+                      </div>
+                      <Button asChild size="sm" variant="outline" className="rounded-full">
+                        <Link to="/celebrities/$id" params={{ id: p.id }}>View</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
           </section>
 
           <section id="wallet" className="scroll-mt-24">

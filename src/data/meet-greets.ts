@@ -137,3 +137,7 @@ export function getMeetGreetsByCelebrity(celebrityId: string) {
 export function getFeaturedMeetGreets() {
   return meetGreetPackages.filter((p) => p.featured);
 }
+
+export function getPackage(id: string) {
+  return getMeetGreetById(id);
+}

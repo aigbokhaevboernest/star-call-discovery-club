@@ -152,3 +152,7 @@ export function getFanCardById(id: string) {
 export function getFanCardsByCelebrity(celebrityId: string) {
   return fanCardPackages.filter((p) => p.celebrityId === celebrityId);
 }
+
+export function getFanCardPackage(id: string) {
+  return getFanCardById(id);
+}
